@@ -34,6 +34,8 @@ const orgRepos = {
     { name: '.github', archived: false, fork: false },
     { name: 'old', archived: true, fork: false },
   ],
+  'GET /repos/made-in-common/beasties/collaborators': [{ login: 'danielroe', role_name: 'admin' }, { login: 'alan-agius4', role_name: 'write' }],
+  'GET /repos/made-in-common/forges/collaborators': [],
 }
 
 const options = { sources, apply: true, prune: false, only: [], log: () => {} }
@@ -49,6 +51,16 @@ describe('syncTeams', () => {
       'PUT /orgs/made-in-common/teams/beasties/memberships/alan-agius4 {"role":"member"}',
       'PUT /orgs/made-in-common/teams/beasties/repos/made-in-common/beasties {"permission":"maintain"}',
     ])
+  })
+
+  it('leaves a repository without a team when every listed maintainer already has the maintain role', async () => {
+    const { github, writes } = fakeGitHub({
+      ...orgRepos,
+      'GET /repos/made-in-common/beasties/collaborators': [{ login: 'DanielRoe', role_name: 'admin' }, { login: 'alan-agius4', role_name: 'maintain' }],
+    })
+
+    expect(await syncTeams({ ...options, github, only: ['beasties'] })).toBe(0)
+    expect(writes).toEqual([])
   })
 
   it('removes the token owner from a team it creates when they are not a listed maintainer', async () => {

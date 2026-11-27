@@ -14,6 +14,19 @@ function repo(fullName: string, extra: Record<string, unknown> = {}) {
 
 const forbidden = () => new Response('{}', { status: 403, statusText: 'Forbidden' })
 
+const owners = { '/orgs/made-in-common/members?role=admin': [{ login: 'danielroe' }, { login: 'antfu' }, { login: 'ghostdevv' }] }
+
+type Roles = Record<string, string>
+const collaborators = (roles: Roles) => Object.entries(roles).map(([login, role_name]) => ({ login, role_name }))
+
+function access(name: string, { direct = {}, team = {}, inherited = {} }: { direct?: Roles, team?: Roles, inherited?: Roles } = {}) {
+  return {
+    [`/repos/made-in-common/${name}/collaborators?affiliation=direct`]: collaborators(direct),
+    [`/repos/made-in-common/${name}/collaborators?affiliation=all`]: collaborators({ ...inherited, ...team, ...direct }),
+    ...Object.keys(team).length ? { [`/orgs/made-in-common/teams/${name}/members`]: collaborators(team) } : {},
+  }
+}
+
 function fakeGitHub(routes: Record<string, unknown>) {
   return vi.fn(async (input: string | URL | Request) => {
     const url = String(input).replace('https://api.github.com', '').replace('https://raw.githubusercontent.com', 'raw:')
@@ -48,7 +61,7 @@ describe('resolveSponsors', () => {
 })
 
 describe('resolveProjects', () => {
-  it('takes org repositories from the organisation and maintainers from the matching team', async () => {
+  it('takes org repositories from the organisation and lists whoever was given the maintain or admin role, directly or through a team', async () => {
     const fetch = fakeGitHub({
       '/orgs/made-in-common/repos': [
         repo('made-in-common/beasties'),
@@ -56,8 +69,13 @@ describe('resolveProjects', () => {
         repo('made-in-common/.github'),
         repo('made-in-common/old', { archived: true }),
       ],
-      '/orgs/made-in-common/teams/beasties/members': [{ login: 'danielroe' }, { login: 'alan-agius4' }],
-      '/orgs/made-in-common/teams/new-tool/members': [{ login: 'a' }, { login: 'b' }],
+      ...owners,
+      ...access('beasties', {
+        direct: { danielroe: 'admin', contributor: 'write' },
+        team: { 'alan-agius4': 'maintain', 'ghostdevv': 'admin' },
+        inherited: { antfu: 'admin', reader: 'read' },
+      }),
+      ...access('new-tool', { direct: { a: 'maintain' }, team: { b: 'maintain' } }),
       'raw:/made-in-common/new-tool/HEAD/package.json': { name: 'new-tool' },
       '/repos/antfu-collective/taze': repo('antfu-collective/taze'),
     })
@@ -66,18 +84,50 @@ describe('resolveProjects', () => {
     const result = await resolveProjects({ strict: true, warn, fetch, sources })
 
     expect(result.map(project => [project.repo, project.category, project.npm, project.maintainers])).toEqual([
-      ['made-in-common/beasties', 'Fonts & CSS', 'beasties', ['danielroe', 'alan-agius4']],
-      ['made-in-common/new-tool', 'Other', 'new-tool', ['a', 'b']],
+      ['made-in-common/beasties', 'Fonts & CSS', 'beasties', ['danielroe', 'alan-agius4', 'ghostdevv']],
+      ['made-in-common/new-tool', 'Other', 'new-tool', ['b', 'a']],
       ['antfu-collective/taze', 'Packages & releases', 'taze', ['antfu', 'sxzz']],
     ])
     expect(result.map(project => project.lookingForMaintainers)).toEqual([true, undefined, undefined])
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('made-in-common/new-tool has no entry'))
   })
 
-  it('lists the maintainers from shared/projects.ts in a strict build when the team does not exist or has no members', async () => {
+  it('lists the maintainers named in shared/projects.ts alongside the people who hold a role', async () => {
+    const fetch = fakeGitHub({
+      '/orgs/made-in-common/repos': [repo('made-in-common/beasties')],
+      ...owners,
+      ...access('beasties', { direct: { danielroe: 'admin' } }),
+    })
+
+    const [beasties] = await resolveProjects({
+      strict: true,
+      warn: vi.fn(),
+      fetch,
+      sources: [{ ...sources[0]!, maintainers: ['danielroe', 'alan-agius4'] }],
+    })
+
+    expect(beasties?.maintainers).toEqual(['danielroe', 'alan-agius4'])
+  })
+
+  it('prefers a description from shared/projects.ts to the one on GitHub', async () => {
     const fetch = fakeGitHub({
       '/orgs/made-in-common/repos': [repo('made-in-common/beasties'), repo('made-in-common/taze')],
-      '/orgs/made-in-common/teams/beasties/members': [],
+      ...owners,
+      ...access('beasties'),
+      ...access('taze'),
+    })
+
+    const result = await resolveProjects({ strict: true, warn: vi.fn(), fetch, sources: [{ ...sources[0]!, description: 'Inline critical CSS' }, sources[1]!] })
+
+    expect(result.map(project => project.description)).toEqual(['Inline critical CSS', 'taze description'])
+  })
+
+  it('lists the maintainers from shared/projects.ts in a strict build when nobody has the maintain role', async () => {
+    const fetch = fakeGitHub({
+      '/orgs/made-in-common/repos': [repo('made-in-common/beasties'), repo('made-in-common/taze')],
+      ...owners,
+      ...access('beasties', { inherited: { danielroe: 'admin' } }),
+      ...access('taze', { direct: { contributor: 'write' }, inherited: { antfu: 'admin' } }),
     })
     const warn = vi.fn()
 
@@ -85,24 +135,27 @@ describe('resolveProjects', () => {
 
     expect(beasties?.maintainers).toEqual(['danielroe'])
     expect(taze?.maintainers).toEqual(['antfu', 'sxzz'])
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('made-in-common/beasties team has no members'))
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('made-in-common has no taze team'))
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('maintain role on made-in-common/beasties'))
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('maintain role on made-in-common/taze'))
   })
 
-  it('fails a strict build when a team cannot be read', async () => {
+  it('fails a strict build when the roles on a repository cannot be read', async () => {
     const fetch = fakeGitHub({
       '/orgs/made-in-common/repos': [repo('made-in-common/beasties')],
-      '/orgs/made-in-common/teams/beasties/members': forbidden(),
+      ...owners,
+      ...access('beasties'),
+      '/repos/made-in-common/beasties/collaborators?affiliation=all': forbidden(),
     })
 
     await expect(resolveProjects({ strict: true, warn: vi.fn(), fetch, sources: [] }))
-      .rejects.toThrow('made-in-common/beasties team')
+      .rejects.toThrow('maintain role on made-in-common/beasties')
   })
 
-  it('falls back to the listed maintainers when a team cannot be read outside a strict build', async () => {
+  it('falls back to the listed maintainers when the roles on a repository cannot be read outside a strict build', async () => {
     const fetch = fakeGitHub({
       '/orgs/made-in-common/repos': [repo('made-in-common/taze')],
-      '/orgs/made-in-common/teams/taze/members': forbidden(),
+      ...access('taze', { direct: { someone: 'maintain' } }),
+      '/orgs/made-in-common/members?role=admin': forbidden(),
     })
     const onFailure = vi.fn()
 

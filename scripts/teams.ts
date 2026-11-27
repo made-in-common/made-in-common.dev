@@ -2,6 +2,7 @@ import type { ProjectSource } from '../shared/projects.ts'
 import { excludedRepos, org } from '../shared/projects.ts'
 
 export const permission = 'maintain'
+const maintainerRoles = ['maintain', 'admin']
 const roleRank = ['pull', 'triage', 'push', 'maintain', 'admin']
 
 export class GitHubError extends Error {
@@ -48,8 +49,9 @@ export interface SyncTeamsOptions {
 }
 
 /**
- * Creates a team named after each public repository in the organisation, adds the maintainers
- * listed in `sources` and gives the team the maintain role on its repository.
+ * Gives the maintainers listed in `sources` the maintain role on their repository, through a
+ * team named after it. A repository whose listed maintainers all hold the role already is left
+ * without a team.
  * Returns the number of changes made, or that would be made without `apply`.
  */
 export async function syncTeams({ github, sources, apply, prune, only, log }: SyncTeamsOptions): Promise<number> {
@@ -101,6 +103,13 @@ export async function syncTeams({ github, sources, apply, prune, only, log }: Sy
     const wanted = new Set(source.maintainers.map(lower))
 
     let team = await orNull(github<{ slug: string }>('GET', `/orgs/${org}/teams/${repo.name}`))
+    if (!team) {
+      const collaborators = await github<{ login: string, role_name: string }[]>('GET', `/repos/${org}/${repo.name}/collaborators?affiliation=direct&per_page=100`)
+      const granted = new Set(collaborators.filter(collaborator => maintainerRoles.includes(collaborator.role_name)).map(collaborator => lower(collaborator.login)))
+      if (wanted.isSubsetOf(granted)) {
+        continue
+      }
+    }
     let members: string[]
     let invited: string[] = []
     if (!team) {

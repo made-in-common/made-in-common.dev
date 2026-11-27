@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import type { Category } from '../shared/projects'
+import { projects } from '../shared/projects'
+
+const total = projects.length
+const inCategory = (category: Category) => projects.filter(project => project.category === category).length
 
 async function reloadWithFontDelay(page: Page, delay: number) {
   await page.route('**/*.woff2', async (route) => {
@@ -40,7 +45,8 @@ test.beforeEach(async ({ page }) => {
 
 test('lists every project with its maintainers', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Made in Common')
-  await expect(page.getByRole('status')).toHaveText('11 projects')
+  await expect(page.getByRole('status')).toHaveText(`${total} projects`)
+  await expect(page.getByRole('article')).toHaveCount(total)
   await expect(page.getByRole('article', { name: 'beasties' })).toContainText('danielroe')
 })
 
@@ -48,17 +54,17 @@ test('filters by search, category and maintainer and keeps the filter in the URL
   const status = page.getByRole('status')
 
   await page.getByLabel('Find a project or maintainer').fill('fonts')
-  await expect(status).toHaveText(/of 11 projects/)
+  await expect(status).toHaveText(new RegExp(`of ${total} projects`))
   await expect(page).toHaveURL(/q=fonts/)
 
   await page.getByLabel('Find a project or maintainer').fill('no such project')
   await expect(page.getByText('No projects match these filters.')).toBeVisible()
   await page.getByRole('button', { name: 'Clear filters' }).click()
-  await expect(status).toHaveText('11 projects')
+  await expect(status).toHaveText(`${total} projects`)
   await expect(page.getByRole('main')).toBeFocused()
 
   await page.getByRole('radio', { name: /Fonts & CSS/ }).check({ force: true })
-  await expect(status).toHaveText('3 of 11 projects')
+  await expect(status).toHaveText(`${inCategory('Fonts & CSS')} of ${total} projects`)
   await page.getByRole('radio', { name: /All/ }).check({ force: true })
 
   const sxzz = page.getByRole('button', { name: 'Show projects by sxzz' }).first()
@@ -75,14 +81,14 @@ test('filters by search, category and maintainer and keeps the filter in the URL
   }
 
   await chip.click()
-  await expect(status).toHaveText('11 projects')
+  await expect(status).toHaveText(`${total} projects`)
   await expect(chip).toBeHidden()
   await expect(page.getByText('Choose a name on any project')).toBeFocused()
 })
 
 test('restores filters from the URL', async ({ page }) => {
   await page.goto('/?category=Packages+%26+releases&sort=name')
-  await expect(page.getByRole('status')).toHaveText('3 of 11 projects')
+  await expect(page.getByRole('status')).toHaveText(`${inCategory('Packages & releases')} of ${total} projects`)
   await expect(page.getByRole('radio', { name: 'Name' })).toBeChecked()
   await expect(page.getByRole('article').first()).toHaveAccessibleName('bumpp')
 })

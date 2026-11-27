@@ -27,6 +27,21 @@ export interface ResolveOptions {
 
 const repoName = (repo: string) => repo.split('/').pop() ?? repo
 
+/** The listed maintainers, followed by anyone with a role who is not already listed. */
+function mergeMaintainers(listed: string[], granted: string[]) {
+  const merged = [...listed]
+  const seen = new Set(listed.map(login => login.toLowerCase()))
+  for (const login of granted) {
+    if (!seen.has(login.toLowerCase())) {
+      seen.add(login.toLowerCase())
+      merged.push(login)
+    }
+  }
+  return merged
+}
+
+const maintainerRoles = ['maintain', 'admin']
+
 class GitHubError extends Error {
   status: number
 
@@ -84,6 +99,36 @@ export async function resolveProjects(options: ResolveOptions): Promise<Project[
     }
   }
 
+  type Collaborator = { login: string, role_name: string }
+  const hasRole = (collaborator: Collaborator) => maintainerRoles.includes(collaborator.role_name)
+
+  let owners: Promise<Set<string>> | undefined
+  const listOwners = () => owners ||= get<{ login: string }[]>(`/orgs/${org}/members?role=admin&per_page=100`)
+    .then(members => new Set(members.map(member => member.login)))
+
+  /**
+   * Everyone with the maintain or admin role on the repository. An organisation owner has admin
+   * on every repository, so is only included when given the role directly or in the repository's team.
+   */
+  async function listMaintainers(repo: GitHubRepo) {
+    const collaborators = (affiliation: string) => get<Collaborator[]>(`/repos/${repo.full_name}/collaborators?affiliation=${affiliation}&per_page=100`)
+    const [all, direct, team, owners] = await Promise.all([
+      collaborators('all'),
+      collaborators('direct'),
+      get<{ login: string }[]>(`/orgs/${org}/teams/${repo.name}/members?per_page=100`).catch((error) => {
+        if (error instanceof GitHubError && error.status === 404) {
+          return []
+        }
+        throw error
+      }),
+      listOwners(),
+    ])
+    const named = new Set([...direct.filter(hasRole), ...team].map(member => member.login))
+    return all
+      .filter(collaborator => hasRole(collaborator) && (named.has(collaborator.login) || !owners.has(collaborator.login)))
+      .map(collaborator => collaborator.login)
+  }
+
   let orgRepos: GitHubRepo[] = []
   try {
     orgRepos = await listOrgRepos()
@@ -96,21 +141,16 @@ export async function resolveProjects(options: ResolveOptions): Promise<Project[
     const source = sources.find(entry => repoName(entry.repo) === repo.name)
     let maintainers = source?.maintainers ?? []
     try {
-      const members = await get<{ login: string }[]>(`/orgs/${org}/teams/${repo.name}/members?per_page=100`)
-      if (members.length) {
-        maintainers = members.map(member => member.login)
+      const granted = await listMaintainers(repo)
+      if (granted.length) {
+        maintainers = mergeMaintainers(maintainers, granted)
       }
       else {
-        warn(`The ${org}/${repo.name} team has no members yet, so the maintainers in shared/projects.ts are listed.`)
+        warn(`Nobody holds the maintain role on ${repo.full_name}, so the maintainers in shared/projects.ts are listed.`)
       }
     }
     catch (error) {
-      if (error instanceof GitHubError && error.status === 404) {
-        warn(`${org} has no ${repo.name} team, so the maintainers in shared/projects.ts are listed. Run pnpm sync-teams to create it.`)
-      }
-      else {
-        fail(`Could not read the members of the ${org}/${repo.name} team, which lists the maintainers of ${repo.full_name}. GITHUB_TOKEN needs read access to organisation members.`, error)
-      }
+      fail(`Could not read who has the maintain role on ${repo.full_name}. GITHUB_TOKEN needs write access to the repository and read access to organisation members.`, error)
     }
     if (maintainers.length < 2) {
       warn(`${repo.full_name} lists ${maintainers.length} maintainer(s).`)
@@ -190,7 +230,7 @@ export function toProject(source: ProjectSource, repo?: GitHubRepo): Project {
     ...source,
     name: repo?.name ?? repoName(source.repo),
     url: repo?.html_url ?? `https://github.com/${source.repo}`,
-    description: repo?.description?.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '') || undefined,
+    description: source.description || repo?.description?.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '') || undefined,
     stars: repo?.stargazers_count,
     pushedAt: repo?.pushed_at,
     topics: repo?.topics ?? [],

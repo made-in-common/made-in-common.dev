@@ -14,9 +14,10 @@ const { values: flags, positionals: only } = parseArgs({
 if (flags.help) {
   console.log(`Usage: pnpm sync-teams [--apply] [--prune] [repo...]
 
-Creates a ${org}/<repo> team for each public repository in the ${org} organisation,
-adds the maintainers listed in shared/projects.ts and gives the team the ${permission} role
-on the repository. Without --apply, prints the changes without making them.
+Gives the maintainers listed in shared/projects.ts the ${permission} role on their repository
+in the ${org} organisation, through a ${org}/<repo> team. A repository whose listed
+maintainers all have the role already is left without a team. Without --apply, prints the
+changes without making them.
 
   --apply  make the changes
   --prune  remove team members who are not listed in shared/projects.ts
