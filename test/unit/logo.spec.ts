@@ -1,41 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { getLoopFrame, LOOP_DURATION } from '../../shared/logo'
+import { LOGO_SIZE, logoShapes } from '../../shared/logo'
 
-describe('getLoopFrame', () => {
-  it('should start and end on the resting logo', () => {
-    const rest = { a: { cx: 40, r: 40 }, b: { cx: 80, r: 40 } }
-    expect(getLoopFrame(0)).toEqual(rest)
-    expect(getLoopFrame(LOOP_DURATION)).toEqual(rest)
-    expect(getLoopFrame(LOOP_DURATION * 3)).toEqual(rest)
+describe('logoShapes', () => {
+  it('should draw four quarters with only the bottom right one in the signal colour', () => {
+    expect(logoShapes).toEqual([
+      { d: 'M0 0h52.5v21.42A56.7 56.7 0 0 1 21.42 52.5H0Z', tone: 'ink' },
+      { d: 'M120 0h-52.5v21.42A56.7 56.7 0 0 0 98.58 52.5H120Z', tone: 'ink' },
+      { d: 'M0 120h52.5v-21.42A56.7 56.7 0 0 0 21.42 67.5H0Z', tone: 'ink' },
+      { d: 'M120 120h-52.5v-21.42A56.7 56.7 0 0 1 98.58 67.5H120Z', tone: 'signal' },
+    ])
   })
 
-  it('should shrink one circle inside the other halfway through each swap', () => {
-    for (const [progress, small, large] of [[0.25, 'b', 'a'], [0.75, 'a', 'b']] as const) {
-      const frame = getLoopFrame(LOOP_DURATION * progress)
-      expect(frame[small].r).toBe(20)
-      expect(frame[large].r).toBe(40)
-      expect(Math.abs(frame[small].cx - frame[large].cx) + frame[small].r).toBeLessThanOrEqual(frame[large].r)
-    }
-  })
-
-  it('should swap the circles in the middle of the loop', () => {
-    expect(getLoopFrame(LOOP_DURATION / 2)).toEqual({ a: { cx: 80, r: 40 }, b: { cx: 40, r: 40 } })
-  })
-
-  it('should move smoothly without jumps', () => {
-    let previous = getLoopFrame(0)
-    for (let elapsed = 10; elapsed <= LOOP_DURATION; elapsed += 10) {
-      const frame = getLoopFrame(elapsed)
-      for (const key of ['a', 'b'] as const) {
-        expect(Math.abs(frame[key].cx - previous[key].cx)).toBeLessThan(2)
-        expect(Math.abs(frame[key].r - previous[key].r)).toBeLessThan(2)
+  it('should put the quarters and the strip between them on whole pixels at 16 and 32 px', () => {
+    for (const shape of logoShapes) {
+      const side = Math.abs(Number(shape.d.match(/h(-?[\d.]+)/)![1]))
+      const strip = LOGO_SIZE - 2 * side
+      for (const size of [16, 32]) {
+        expect(Number.isInteger(side * size / LOGO_SIZE)).toBe(true)
+        expect(Number.isInteger(strip * size / LOGO_SIZE)).toBe(true)
       }
-      previous = frame
     }
-  })
-
-  it('should handle negative and fractional times', () => {
-    expect(getLoopFrame(-LOOP_DURATION / 2)).toEqual(getLoopFrame(LOOP_DURATION / 2))
-    expect(Number.isFinite(getLoopFrame(1234.567).a.cx)).toBe(true)
   })
 })

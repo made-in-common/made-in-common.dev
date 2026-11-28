@@ -15,6 +15,7 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "og": "node scripts/og.ts",
+    "icons": "node scripts/icons.ts",
     "sync-teams": "node scripts/sync-teams.ts",
     "postinstall": "node scripts/postinstall.ts",
     "test:types": "vue-tsc -b --noEmit",

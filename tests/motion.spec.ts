@@ -16,13 +16,8 @@ function countViewTransitions(page: import('@playwright/test').Page) {
   return page.evaluate(() => (window as unknown as { viewTransitions?: number }).viewTransitions ?? 0)
 }
 
-function getLogoIntro(page: import('@playwright/test').Page) {
-  return page.locator('.masthead__logo .logo__b').first().evaluate(circle => getComputedStyle(circle).animationName)
-}
-
-test('opens the logo with an intro and slides the cards when a filter changes', async ({ page }) => {
+test('slides the cards when a filter changes', async ({ page }) => {
   await page.goto('/')
-  expect(await getLogoIntro(page)).toMatch(/logo-intro/)
   await page.waitForLoadState('networkidle')
 
   await page.getByRole('radio', { name: /Fonts & CSS/ }).check({ force: true })
@@ -37,10 +32,9 @@ test('opens the logo with an intro and slides the cards when a filter changes', 
 })
 
 test.describe('with reduced motion', () => {
-  test('keeps the logo still and changes filters without a transition', async ({ page }) => {
+  test('changes filters without a transition', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
-    expect(await getLogoIntro(page)).toBe('none')
     await page.waitForLoadState('networkidle')
 
     await page.getByRole('radio', { name: /Fonts & CSS/ }).check({ force: true })

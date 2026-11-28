@@ -31,6 +31,7 @@ pnpm dev
 - `GOVERNANCE.md` and `CODE_OF_CONDUCT.md` in [`made-in-common/.github`](https://github.com/made-in-common/.github) are rendered at `/governance` and `/code-of-conduct`. A page and its footer link are left out until the file exists.
 - `vercel.json`: redirects `chat.made-in-common.dev` to the Discord invite. The site links to `https://chat.made-in-common.dev`, so a new invite only needs changing there.
 - `scripts/og.ts`: renders `public/og.png` (run `pnpm og` after changing the project list)
+- `shared/logo.ts`: the logo. `scripts/icons.ts` writes `public/favicon.svg` and `public/apple-touch-icon.png` from it (run `pnpm icons`, and `pnpm og`, after changing the logo)
 - `scripts/sync-teams.ts`: gives the maintainers from `shared/projects.ts` the maintain role on their repository, through a team named after it. A repository whose listed maintainers all have the role already is left without a team. `pnpm sync-teams` prints the changes, `pnpm sync-teams --apply` makes them, and `--prune` also removes members who are not listed. It needs a token that can manage teams (`gh auth refresh -s admin:org`).
 
 ## Testing

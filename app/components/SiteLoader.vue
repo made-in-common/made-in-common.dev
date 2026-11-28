@@ -12,10 +12,7 @@ const { isLoading } = useLoadingIndicator({ throttle: 200, hideDelay: 0 })
         v-if="isLoading"
         class="loader__mark"
       >
-        <SiteLogo
-          class="loader__logo"
-          loop
-        />
+        <SiteLogo class="loader__logo" />
         <span class="sr-only">Loading page</span>
       </div>
     </Transition>
@@ -35,7 +32,7 @@ const { isLoading } = useLoadingIndicator({ throttle: 200, hideDelay: 0 })
 }
 
 .loader__logo {
-  width: 2.25rem;
+  width: 1.75rem;
 }
 
 .loader-enter-active {

@@ -48,7 +48,7 @@ const links = docs.filter(doc => availableDocs[doc.slug])
 }
 
 .footer__logo {
-  width: 2.25rem;
+  width: 1.625rem;
 }
 
 .footer__name {

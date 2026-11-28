@@ -36,13 +36,6 @@ const sortModel = computed({
   }),
 })
 
-const logoIntroPlayed = useState('logo-intro-played', () => false)
-const playLogoIntro = !logoIntroPlayed.value
-
-onMounted(() => {
-  logoIntroPlayed.value = true
-})
-
 const results = computed(() => filterProjects(projects, {
   query: query.value,
   category: category.value,
@@ -181,10 +174,7 @@ if (import.meta.server) {
         :style="{ '--rail-top': `${railTop}px` }"
       >
         <header class="masthead">
-          <SiteLogo
-            class="masthead__logo"
-            :intro="playLogoIntro"
-          />
+          <SiteLogo class="masthead__logo" />
           <h1 class="masthead__title">
             Made in Common
           </h1>
@@ -523,7 +513,7 @@ if (import.meta.server) {
 }
 
 .masthead {
-  --logo-width: clamp(2.75rem, 5vw, 3.75rem);
+  --logo-width: clamp(2.25rem, 4vw, 3rem);
   position: relative;
 }
 
@@ -535,7 +525,7 @@ if (import.meta.server) {
 
 .masthead__theme {
   position: absolute;
-  top: calc((var(--logo-width) * 2 / 3 - 2.75rem) / 2);
+  top: calc((var(--logo-width) - 2.75rem) / 2);
   right: 0;
 }
 

@@ -78,10 +78,6 @@ body {
   visibility: hidden;
 }
 
-.font-pending body * {
-  animation-play-state: paused !important;
-}
-
 h1,
 h2,
 h3 {
