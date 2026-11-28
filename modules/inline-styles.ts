@@ -6,6 +6,12 @@ import { defineNuxtModule, useLogger } from 'nuxt/kit'
 
 const STYLESHEET_RE = /<link rel="stylesheet" href="([^"]+)"[^>]*>/g
 
+/**
+ * Selectors that describe a browser state or a pseudo-element. Nothing in the document can match
+ * them, so the compiler would treat them as unused and drop them from the inlined styles.
+ */
+const stateSelectors = [/^:(?:focus|focus-visible|focus-within)$/, /::(?:selection|view-transition)/]
+
 export default defineNuxtModule({
   meta: { name: 'inline-styles' },
   setup(_options, nuxt) {
@@ -24,7 +30,7 @@ export default defineNuxtModule({
       const files = (await readdir(assetsDir)).filter(file => file.endsWith('.css'))
       const sheets = await Promise.all(files.map(async (file) => {
         const href = posix.join(baseURL, buildAssetsDir, file)
-        const sheet = compileSheet(await readFile(join(assetsDir, file), 'utf8'), { href })
+        const sheet = compileSheet(await readFile(join(assetsDir, file), 'utf8'), { href, allowRules: stateSelectors })
         inlined.add(href)
         for (const warning of sheet.warnings) {
           logger.warn(warning)

@@ -92,6 +92,9 @@ test('inlines the stylesheets', async ({ page, request }) => {
   const inlined = html.match(/<style>(.*?)<\/style>/s)?.[1]
   expect(inlined).toContain('.masthead')
   expect(inlined).toMatch(/@font-face\{font-family:Archivo;[^}]*\/_nuxt\/_fonts\/[\w-]+\.woff2/)
+  expect(inlined).toContain('::selection{background:var(--signal);color:var(--on-signal)}')
+  expect(inlined).toContain(':focus-visible{outline:3px solid var(--signal);outline-offset:2px}')
+  expect(inlined).toContain('::view-transition-new(root)')
 
   const stylesheets: string[] = []
   page.on('request', (request) => {
