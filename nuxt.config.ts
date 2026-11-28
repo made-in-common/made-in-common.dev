@@ -1,5 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { fontless } from 'fontless'
+import { themeColors, themeStorageKey } from './shared/theme.ts'
 
 const archivo = (file: string, unicodeRange: string, preload = false) => ({
   name: 'Archivo',
@@ -15,6 +16,8 @@ const archivo = (file: string, unicodeRange: string, preload = false) => ({
 
 const holdPaintForFont = `(function(d,c){if(!d.fonts)return;function show(){c.remove('font-pending')}c.add('font-pending');d.fonts.load('1em Archivo').then(show,show);setTimeout(show,500)})(document,document.documentElement.classList)`
 
+const applyStoredTheme = `(function(d,m,dark){try{dark=localStorage.getItem('${themeStorageKey}')==='dark'}catch(e){}if(dark)d.documentElement.dataset.theme='dark';m=d.createElement('meta');m.name='theme-color';m.content=dark?'${themeColors.dark}':'${themeColors.light}';d.head.appendChild(m)})(document)`
+
 export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
@@ -28,11 +31,11 @@ export default defineNuxtConfig({
       link: [
         { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
       ],
-      meta: [
-        { name: 'theme-color', content: '#f4f4f1', media: '(prefers-color-scheme: light)' },
-        { name: 'theme-color', content: '#1b1b19', media: '(prefers-color-scheme: dark)' },
+      noscript: [
+        { key: 'theme', innerHTML: `<meta name="theme-color" content="${themeColors.light}">` },
       ],
       script: [
+        { key: 'theme', innerHTML: applyStoredTheme },
         { key: 'font-pending', innerHTML: holdPaintForFont, tagPosition: 'bodyOpen' },
       ],
     },

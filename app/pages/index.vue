@@ -191,6 +191,7 @@ if (import.meta.server) {
           <p class="masthead__lede">
             Open source tools for the web, looked after together.
           </p>
+          <ThemeToggle class="masthead__theme" />
         </header>
 
         <div
@@ -521,10 +522,21 @@ if (import.meta.server) {
   border-bottom: 2px solid var(--rule);
 }
 
+.masthead {
+  --logo-width: clamp(2.75rem, 5vw, 3.75rem);
+  position: relative;
+}
+
 .masthead__logo {
   view-transition-name: site-logo;
-  width: clamp(2.75rem, 5vw, 3.75rem);
+  width: var(--logo-width);
   margin-bottom: clamp(1rem, 2vw, 1.5rem);
+}
+
+.masthead__theme {
+  position: absolute;
+  top: calc((var(--logo-width) * 2 / 3 - 2.75rem) / 2);
+  right: 0;
 }
 
 .masthead__title {

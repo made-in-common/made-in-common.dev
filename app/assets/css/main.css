@@ -16,7 +16,7 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --gutter: clamp(1.25rem, 3vw, 2.5rem);
 
-  color-scheme: light dark;
+  color-scheme: light;
   background: var(--paper);
   color: var(--ink);
   font-family: Archivo, ui-sans-serif, system-ui, sans-serif;
@@ -30,22 +30,22 @@
   caret-color: var(--signal);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1b1b19;
-    --ink: #e4e2db;
-    --muted: #a3a199;
-    --signal: #f0676a;
-    --on-signal: #1b1b19;
-    --rule: #6e6c66;
-    --hairline: #3a3936;
-    --ghost: #2c2b28;
-    --inverse-bg: #262522;
-    --inverse-fg: var(--ink);
-    --inverse-rule: var(--rule);
-    --inverse-signal: var(--signal);
-    --inverse-on-signal: var(--on-signal);
-  }
+:root[data-theme='dark'] {
+  --paper: #1b1b19;
+  --ink: #e4e2db;
+  --muted: #a3a199;
+  --signal: #f0676a;
+  --on-signal: #1b1b19;
+  --rule: #6e6c66;
+  --hairline: #3a3936;
+  --ghost: #2c2b28;
+  --inverse-bg: #262522;
+  --inverse-fg: var(--ink);
+  --inverse-rule: var(--rule);
+  --inverse-signal: var(--signal);
+  --inverse-on-signal: var(--on-signal);
+
+  color-scheme: dark;
 }
 
 *,

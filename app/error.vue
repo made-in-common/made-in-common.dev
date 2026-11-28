@@ -25,6 +25,7 @@ useSeoMeta({ title: () => `${title.value} · Made in Common` })
         <SiteLogo class="home__logo" />
         <span>Made in Common</span>
       </NuxtLink>
+      <ThemeToggle />
     </header>
 
     <main
@@ -64,6 +65,10 @@ useSeoMeta({ title: () => `${title.value} · Made in Common` })
 }
 
 .side {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
   padding: 1.5rem var(--gutter);
   border-bottom: 2px solid var(--rule);
 }

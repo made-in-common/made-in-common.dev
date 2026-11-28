@@ -35,6 +35,7 @@ useSeoMeta({
         <SiteLogo class="home__logo" />
         <span>Made in Common</span>
       </NuxtLink>
+      <ThemeToggle />
       <nav
         v-if="links.length > 1"
         class="side__nav"
@@ -75,16 +76,16 @@ useSeoMeta({
 }
 
 .side {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem 2rem;
   padding: 1.5rem var(--gutter);
   border-bottom: 2px solid var(--rule);
 }
 
 .home {
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
@@ -106,6 +107,7 @@ useSeoMeta({
 }
 
 .side__nav {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
@@ -228,9 +230,6 @@ useSeoMeta({
     position: sticky;
     top: 0;
     align-self: start;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
     gap: 2rem;
     padding: 2.5rem var(--gutter);
     border-bottom: 0;
