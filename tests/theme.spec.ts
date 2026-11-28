@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-const paper = { light: 'rgb(244, 244, 241)', dark: 'rgb(27, 27, 25)' }
-const themeColor = { light: '#f4f4f1', dark: '#1b1b19' }
+const paper = { light: 'rgb(244, 244, 241)', dark: 'rgb(30, 30, 28)' }
+const themeColor = { light: '#f4f4f1', dark: '#1e1e1c' }
 
 const root = (page: Page) => page.locator('html')
 const control = (page: Page) => page.getByRole('button', { name: 'Dark theme' })

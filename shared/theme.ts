@@ -10,7 +10,7 @@ export const themeStorageKey = 'theme'
 /** Page background of each theme, used for the `theme-color` meta. */
 export const themeColors: Record<Theme, string> = {
   light: '#f4f4f1',
-  dark: '#1b1b19',
+  dark: '#1e1e1c',
 }
 
 /** Returns the theme to show for a stored value. */

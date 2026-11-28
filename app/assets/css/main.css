@@ -25,21 +25,21 @@
   font-variant-numeric: tabular-nums;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scrollbar-color: var(--ink) var(--paper);
+  scrollbar-color: var(--rule) var(--paper);
   accent-color: var(--signal);
   caret-color: var(--signal);
 }
 
 :root[data-theme='dark'] {
-  --paper: #1b1b19;
-  --ink: #e4e2db;
+  --paper: #1e1e1c;
+  --ink: #e8e8e4;
   --muted: #a3a199;
-  --signal: #f0676a;
-  --on-signal: #1b1b19;
-  --rule: #6e6c66;
-  --hairline: #3a3936;
-  --ghost: #2c2b28;
-  --inverse-bg: #262522;
+  --signal: #f8423f;
+  --on-signal: #1e1e1c;
+  --rule: #85837c;
+  --hairline: #403f3b;
+  --ghost: #33322e;
+  --inverse-bg: var(--ghost);
   --inverse-fg: var(--ink);
   --inverse-rule: var(--rule);
   --inverse-signal: var(--signal);
