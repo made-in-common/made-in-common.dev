@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "chat.made-in-common.dev" }],
+      "destination": "https://discord.gg/GMy4THn2wM",
+      "permanent": false
+    }
+  ],
   "images": {
     "sizes": [20, 32, 40, 64],
     "qualities": [75],

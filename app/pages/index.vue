@@ -494,6 +494,10 @@ if (import.meta.server) {
             class="action action--quiet"
             href="https://github.com/orgs/made-in-common/discussions"
           >Start a conversation on GitHub</a>
+          <a
+            class="action action--quiet"
+            href="https://chat.made-in-common.dev"
+          >Chat on Discord</a>
         </div>
       </div>
     </section>

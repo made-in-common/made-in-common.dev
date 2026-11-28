@@ -29,6 +29,7 @@ pnpm dev
 - `shared/projects.ts`: the category, npm name and maintainers of each project, and whether it is looking for more maintainers, matched by repository name. Projects not yet in the organisation are listed from here.
 - `content/*.md`: the about, principles and join copy
 - `GOVERNANCE.md` and `CODE_OF_CONDUCT.md` in [`made-in-common/.github`](https://github.com/made-in-common/.github) are rendered at `/governance` and `/code-of-conduct`. A page and its footer link are left out until the file exists.
+- `vercel.json`: redirects `chat.made-in-common.dev` to the Discord invite. The site links to `https://chat.made-in-common.dev`, so a new invite only needs changing there.
 - `scripts/og.ts`: renders `public/og.png` (run `pnpm og` after changing the project list)
 - `scripts/sync-teams.ts`: creates the team for each repository in the organisation, adds the maintainers from `shared/projects.ts` and gives the team the maintain role on its repository. `pnpm sync-teams` prints the changes, `pnpm sync-teams --apply` makes them, and `--prune` also removes members who are not listed. It needs a token that can manage teams (`gh auth refresh -s admin:org`).
 

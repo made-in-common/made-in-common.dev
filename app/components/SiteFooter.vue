@@ -31,6 +31,7 @@ const links = docs.filter(doc => availableDocs[doc.slug])
         {{ doc.title }}
       </NuxtLink>
       <a href="https://github.com/made-in-common">GitHub</a>
+      <a href="https://chat.made-in-common.dev">Discord</a>
     </nav>
   </footer>
 </template>
