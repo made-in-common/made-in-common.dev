@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "chat.made-in-common.dev" }],
       "destination": "https://discord.gg/GMy4THn2wM",
       "permanent": false
